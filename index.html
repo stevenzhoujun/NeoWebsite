@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neo的AI作品集</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple: #7c3aed;
+      --cyan: #06b6d4;
+      --purple-light: #a855f7;
+      --cyan-light: #22d3ee;
+      --bg: #0a0a0f;
+      --card-bg: rgba(255,255,255,0.04);
+      --border: rgba(139,92,246,0.3);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #vanta-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 80px 20px 60px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 28px;
+    }
+
+    .avatar-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      animation: spin 4s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, #1e1b4b, #164e63);
+    }
+
+    .avatar-placeholder {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      background: linear-gradient(135deg, #1e1b4b, #164e63);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--purple-light), var(--cyan-light), var(--purple-light));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientMove 3s linear infinite, glitch 6s infinite;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    @keyframes gradientMove {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes glitch {
+      0%, 90%, 100% { text-shadow: none; transform: none; }
+      92% { text-shadow: 2px 0 #06b6d4, -2px 0 #a855f7; transform: skewX(1deg); }
+      94% { text-shadow: -2px 0 #06b6d4, 2px 0 #a855f7; transform: skewX(-1deg); }
+      96% { text-shadow: none; transform: none; }
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--cyan-light);
+      text-decoration: none;
+      font-size: 0.9rem;
+      backdrop-filter: blur(8px);
+      background: rgba(6,182,212,0.08);
+      transition: all 0.3s;
+    }
+
+    .contact:hover {
+      background: rgba(6,182,212,0.18);
+      box-shadow: 0 0 20px rgba(6,182,212,0.3);
+    }
+
+    /* ── Section ── */
+    .section {
+      margin-top: 60px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #f1f5f9;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .section-icon {
+      font-size: 1.4rem;
+    }
+
+    /* ── Cards Grid ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 32px rgba(139,92,246,0.25), 0 0 0 1px rgba(139,92,246,0.4);
+      border-color: rgba(139,92,246,0.6);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-emoji { font-size: 1.8rem; }
+
+    .card-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #f1f5f9;
+    }
+
+    .card-url {
+      font-size: 0.75rem;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-arrow {
+      margin-top: auto;
+      font-size: 0.8rem;
+      color: var(--cyan-light);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover .card-arrow { opacity: 1; }
+
+    /* ── App Cards ── */
+    .app-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(6,182,212,0.25);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .app-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 32px rgba(6,182,212,0.2), 0 0 0 1px rgba(6,182,212,0.4);
+    }
+
+    .app-card:hover::before { opacity: 1; }
+
+    /* ── Video Grid ── */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .video-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      aspect-ratio: 16/9;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .video-wrap:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(139,92,246,0.3);
+    }
+
+    .video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 20px 20px;
+      color: #475569;
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .hero { padding: 60px 16px 40px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .app-cards { grid-template-columns: repeat(2, 1fr); }
+      .video-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="vanta-bg"></div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="avatar-wrap">
+      <img class="avatar" src="neohead.jpg" alt="Neo"/>
+    <h1 class="hero-title">Neo的AI作品集</h1>
+    <p class="hero-sub">欢迎和我一起玩AI~~</p>
+    <a class="contact" href="mailto:stevenzhou6331@gmail.com">
+      ✉️ stevenzhou6331@gmail.com
+    </a>
+  </section>
+
+  <!-- Games -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-icon">🎮</span>我的AI游戏</h2>
+    <div class="cards">
+      <a class="card" href="https://match.tina-ai.xyz/" target="_blank" rel="noopener">
+        <span class="card-emoji">🍬</span>
+        <span class="card-name">消消乐</span>
+        <span class="card-url">match.tina-ai.xyz</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://card.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">🃏</span>
+        <span class="card-name">卡牌游戏</span>
+        <span class="card-url">card.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://sumgame.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">🔢</span>
+        <span class="card-name">数块消除游戏</span>
+        <span class="card-url">sumgame.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://gramma.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">📚</span>
+        <span class="card-name">6-8年级英语语法游戏</span>
+        <span class="card-url">gramma.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://alien.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">🛸</span>
+        <span class="card-name">新星防御游戏</span>
+        <span class="card-url">alien.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://aircraft.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">🚀</span>
+        <span class="card-name">星际先锋游戏</span>
+        <span class="card-url">aircraft.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://color.neodayday.cc/" target="_blank" rel="noopener">
+        <span class="card-emoji">🎨</span>
+        <span class="card-name">色彩敏感度游戏</span>
+        <span class="card-url">color.neodayday.cc</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+      <a class="card" href="https://gitd2p7yoixz4.ok.kimi.link/" target="_blank" rel="noopener">
+        <span class="card-emoji">🧠</span>
+        <span class="card-name">MBTI人格测试</span>
+        <span class="card-url">kimi.link</span>
+        <span class="card-arrow">→ 立即体验</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-icon">⚡</span>我的AI应用</h2>
+    <div class="app-cards">
+      <a class="app-card" href="https://www.doubao.com/share/code/201655d002efc315" target="_blank" rel="noopener">
+        <span class="card-emoji">🎰</span>
+        <span class="card-name">在线抽奖</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+      <a class="app-card" href="https://www.doubao.com/share/code/a0b1fb925ce2f00c" target="_blank" rel="noopener">
+        <span class="card-emoji">📈</span>
+        <span class="card-name">一次函数可视化</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+      <a class="app-card" href="https://www.doubao.com/share/code/4f920f548a279f42" target="_blank" rel="noopener">
+        <span class="card-emoji">🧊</span>
+        <span class="card-name">方程3D可视化</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+      <a class="app-card" href="https://www.doubao.com/share/code/cb6e6a8030739bad" target="_blank" rel="noopener">
+        <span class="card-emoji">🌈</span>
+        <span class="card-name">色彩敏感度测试</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+      <a class="app-card" href="https://www.doubao.com/share/code/172c2ec0a68789b7" target="_blank" rel="noopener">
+        <span class="card-emoji">📐</span>
+        <span class="card-name">单位换算工具</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+      <a class="app-card" href="https://www.doubao.com/share/code/1e2e90bb7283591e" target="_blank" rel="noopener">
+        <span class="card-emoji">🔤</span>
+        <span class="card-name">单词听写助手</span>
+        <span class="card-url">doubao.com</span>
+        <span class="card-arrow">→ 打开应用</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Videos -->
+  <section class="section">
+    <h2 class="section-title"><span class="section-icon">🎬</span>我的AI视频</h2>
+    <div class="video-grid">
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/5nEvFcOiL44" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/GwFmxXn7W28" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/aEMzDeKrPRk" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/H2SGt3X5dwk" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/tKSIvYZ4Cmc" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/-gin7IRi2ek" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>© 2026 Neo · 用 AI 构建，用热爱驱动</p>
+</footer>
+
+<script>
+  VANTA.BIRDS({
+    el: "#vanta-bg",
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200.00,
+    minWidth: 200.00,
+    scale: 1.00,
+    scaleMobile: 1.00,
+    backgroundColor: 0x0a0a0f,
+    color1: 0x7c3aed,
+    color2: 0x06b6d4,
+    colorMode: "lerp",
+    birdSize: 1.2,
+    wingSpan: 28,
+    speedLimit: 4,
+    separation: 60,
+    alignment: 40,
+    cohesion: 30,
+    quantity: 3
+  });
+</script>
+
+</body>
+</html>
